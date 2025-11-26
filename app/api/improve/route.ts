@@ -1,9 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 
-const anthropic = new Anthropic({
+const hasApiKey = process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY !== 'your_api_key_here';
+
+const anthropic = hasApiKey ? new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY || '',
-});
+}) : null;
+
+// 演示模式响应 (Demo mode responses)
+const demoResponses: Record<string, string> = {
+  headline: "Founder & CEO at TechStart | Scaling AI Solutions to $5M ARR | Ex-Google Engineering Lead | Helping Founders Build High-Performing Teams",
+  about: `I'm on a mission to democratize AI for businesses of all sizes.
+
+After spending 5 years leading engineering teams at Google, I realized that most startups struggle to leverage AI effectively. That's why I founded TechStart in 2021. In just 2 years, we've helped 100+ companies integrate AI into their workflows, growing from 0 to $5M ARR.
+
+My journey hasn't been linear. I've failed at two startups before this one, raised and lost funding, and learned painful lessons about product-market fit. But those experiences taught me what really matters: solving real problems for real people.
+
+Today, I'm passionate about sharing what I've learned. I regularly write about fundraising, team building, and the messy reality of startup life. If you're a founder navigating similar challenges, let's connect.`,
+  experience: "Led TechStart from concept to $5M ARR in 24 months by building a world-class team of 25 across engineering, product, and sales. Secured $3M in seed funding from top-tier VCs and established partnerships with 3 Fortune 500 companies. Implemented agile methodologies that increased shipping velocity by 3x while maintaining 99.9% uptime.",
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,6 +30,17 @@ export async function POST(request: NextRequest) {
         success: false,
         error: 'Section and content are required',
       }, { status: 400 });
+    }
+
+    // 演示模式 - 返回模拟数据 (Demo mode - return mock data)
+    if (!hasApiKey) {
+      await new Promise(resolve => setTimeout(resolve, 2000)); // 模拟 API 延迟
+
+      return NextResponse.json({
+        success: true,
+        improved: demoResponses[section] || content,
+        demo: true,
+      });
     }
 
     let prompt = '';
@@ -77,7 +103,7 @@ Return ONLY the improved experience description, no explanation.`;
         }, { status: 400 });
     }
 
-    const message = await anthropic.messages.create({
+    const message = await anthropic!.messages.create({
       model: 'claude-3-5-sonnet-20241022',
       max_tokens: 1024,
       messages: [

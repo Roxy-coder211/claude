@@ -42,6 +42,19 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       <div className="max-w-4xl mx-auto px-4 py-16">
+        {/* Demo Mode Banner */}
+        <div className="mb-6 bg-gradient-to-r from-yellow-400 to-orange-400 text-white rounded-2xl p-4 shadow-lg">
+          <div className="flex items-center justify-center gap-2">
+            <Sparkles className="w-5 h-5" />
+            <div className="font-semibold">
+              演示模式 (Demo Mode) - 无需 API 密钥即可体验所有功能
+            </div>
+          </div>
+          <div className="text-center text-sm mt-1 opacity-90">
+            All features work with simulated AI responses • 所有功能均使用模拟 AI 响应
+          </div>
+        </div>
+
         {/* Header */}
         <div className="text-center mb-12">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mb-6 shadow-lg">
